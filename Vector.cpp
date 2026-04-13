@@ -1,5 +1,6 @@
 #include "Vector.h"
-
+#include <utility>
+#include <stdexcept>
 
 Vector::Vector(const ValueType* rawArray, const size_t size, float coef)
     : _size(size), _capacity(size), _multiplicativeCoef(coef)
@@ -22,19 +23,9 @@ Vector::Vector(const ValueType* rawArray, const size_t size, float coef)
 }
 
 Vector::Vector(const Vector& other)
-    : _size(other._size), _capacity(other._size), _multiplicativeCoef(other._multiplicativeCoef)
+    : _size(0), _capacity(0), _multiplicativeCoef(0.2f)
 {
-    if (_size == 0) 
-    {
-        _data = nullptr;
-        return;
-    }
-
-    _data = new ValueType[_capacity];
-    for (size_t i = 0; i < _size; ++i) 
-    {
-        _data[i] = other._data[i];
-    }
+    *this = other;
 }
 
 Vector& Vector::operator=(const Vector& other)
@@ -64,11 +55,9 @@ Vector& Vector::operator=(const Vector& other)
 }
 
 Vector::Vector(Vector&& other) noexcept
-    : _data(other._data), _size(other._size), _capacity(other._capacity), _multiplicativeCoef(other._multiplicativeCoef)
+    : _data(nullptr), _size(0), _capacity(0), _multiplicativeCoef(2.0f)
 {
-    other._data = nullptr;
-    other._size = 0;
-    other._capacity = 0;
+    *this = std::move(other);
 }
 
 Vector& Vector::operator=(Vector&& other) noexcept
@@ -96,7 +85,7 @@ Vector::~Vector()
     delete[] _data;
 }
 
-// ==================== ВСТАВКА ====================
+// ВСТАВКА
 
 void Vector::pushBack(const ValueType& value)
 {
@@ -115,6 +104,7 @@ void Vector::pushBack(const ValueType& value)
     }
     _data[_size++] = value;
 }
+
 
 void Vector::pushFront(const ValueType& value)
 {
@@ -185,13 +175,13 @@ void Vector::insert(const Vector& vector, size_t pos)
     insert(vector._data, vector._size, pos);
 }
 
-// ==================== УДАЛЕНИЕ ====================
+// УДАЛЕНИЕ
 
 void Vector::popBack()
 {
     if (_size == 0)
     {
-        throw 1;
+        throw std::out_of_range("Vector is empty");
     }
     --_size;
 }
@@ -200,7 +190,7 @@ void Vector::popFront()
 {
     if (_size == 0)
     {
-        throw 1;
+        throw std::out_of_range("vector is empty");
     }
     erase(0, 1);
 }
@@ -244,8 +234,7 @@ void Vector::eraseBetween(size_t beginPos, size_t endPos)
     erase(beginPos, endPos - beginPos);
 }
 
-// ==================== ДОСТУП ====================
-
+// ДОСТУП
 size_t Vector::size() const
 {
     return _size;
@@ -286,8 +275,6 @@ long long Vector::find(const ValueType& value) const
     }
     return -1;
 }
-
-// ==================== УПРАВЛЕНИЕ ПАМЯТЬЮ ====================
 
 void Vector::reserve(size_t capacity)
 {
@@ -333,7 +320,6 @@ void Vector::shrinkToFit()
     _capacity = _size;
 }
 
-// ==================== ИТЕРАТОРЫ ====================
 
 Vector::Iterator::Iterator(ValueType* ptr) : _ptr(ptr) {}
 
